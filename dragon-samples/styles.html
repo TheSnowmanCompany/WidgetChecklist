@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Dragon pixel styles</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#2a1c11;font-family:Nunito,sans-serif;color:#f4e4c6}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:24px;width:1260px}
+.card{background:#f6ead2;color:#2b1a0e;border-radius:18px;padding:14px 14px 12px;box-shadow:inset 0 0 0 3px #c8954f}
+.card h2{margin:0;font:700 22px "Pixelify Sans",monospace}.card p{margin:2px 0 8px;font-size:14px;color:#6b4f36}
+.pair{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;align-items:end}
+.pair figure{margin:0;text-align:center}.pair svg{width:100%;height:auto;max-height:190px}
+figcaption{font:500 13px "Pixelify Sans",monospace;color:#6b4f36}</style></head><body><div class="grid" id="g"></div>
+<script src="sprites.js"></script>
+<script>document.getElementById('g').innerHTML=FrostStyles.map((s,i)=>`<div class="card"><h2>${i+1}. ${s.name}</h2><p>${s.note}</p><div class="pair"><figure>${s.baby}<figcaption>Lv 3 baby</figcaption></figure><figure>${s.adult}<figcaption>Lv 4 adult</figcaption></figure></div></div>`).join('')</script></body></html>

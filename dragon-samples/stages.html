@@ -9,6 +9,6 @@ figcaption em{display:block;font:13px/1.35 Nunito,sans-serif;font-style:normal;c
 .arrow{font-size:28px;color:#0a7fb0;align-self:center}</style></head><body><div class="row" id="r"></div>
 <script src="sprites.js"></script>
 <script>
-const info=[['Level 1','Start here. 16-pixel sprite'],['Level 2','Unlocked by your 1st perfect set. 16-pixel sprite'],['Level 3','Unlocked by your 2nd perfect set. 36-pixel, shaded'],['Level 4','Unlocked by your 3rd perfect set. 40-pixel, shaded']];
+const info=[['Level 1','Start here. 16-pixel sprite'],['Level 2','Unlocked by your 1st perfect set. 16-pixel sprite'],['Level 3','Unlocked by your 2nd perfect set. 40-pixel, shaded'],['Level 4','Unlocked by your 3rd perfect set. 56-pixel, shaded']];
 document.getElementById('r').innerHTML=FrostSprites.stages.map((s,i)=>(i?'<span class="arrow">→</span>':'')+`<figure><div class="pic">${s.svg}</div><figcaption><b>${s.name}</b><span>${info[i][0]}</span><em>${info[i][1]}</em></figcaption></figure>`).join('');
 </script></body></html>
