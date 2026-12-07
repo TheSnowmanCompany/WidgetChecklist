@@ -1,0 +1,57 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Clawd stages</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#2a1c11;font-family:"Pixelify Sans",monospace}
+.row{display:flex;gap:14px;padding:24px;align-items:stretch;width:max-content}
+figure{margin:0;background:#efe1c6;border-radius:18px;padding:14px;box-shadow:inset 0 0 0 3px #c8954f;text-align:center;color:#2b1a0e;display:flex;flex-direction:column;justify-content:flex-end}
+.box{width:260px;height:170px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}
+figcaption{margin-top:10px}figcaption b{display:block;font-size:20px}figcaption span{font-size:13px;color:#6b4f36}
+.arrow{color:#f0b45a;font-size:28px;align-self:center}</style></head><body><div class="row" id="r"></div>
+<script>
+/* Clawd growth stages: egg, hatchling, baby, adult.
+   Flat and simple like the real mascot: one orange, square black eyes, no outline or shading. */
+(function (root) {
+  const PAL = { b: '#d97757', k: '#1a1a1a', w: '#f7f2e8', c: '#d8cfbf', s: '#e8a58c' };
+  const STAGES = [
+    ['Egg', [
+      '...wwww...',
+      '..wwwwww..',
+      '.wwwswwww.',
+      '.wwwwwwww.',
+      'wwwwwwswww',
+      'wswwwwwwww',
+      'wwwwwwwwww',
+      '.wwwwswww.',
+      '..wwwwww..']],
+    ['Hatchling', [
+      '..bbbbbb..',
+      '..bkbbkb..',
+      'bbbkbbkbbb',
+      'c.cc..cc.c',
+      'wcwwccwwcw',
+      'wwwwwwwwww',
+      '.wwwwwwww.',
+      '..wwwwww..']],
+    ['Baby', [
+      '.bbbbbbbb.',
+      '.bbkbbkbb.',
+      'bbbkbbkbbb',
+      '.bbbbbbbb.',
+      '.b.b..b.b.']],
+    ['Adult', [
+      '..bbbbbbbbbbbb..',
+      '..bbbbbbbbbbbb..',
+      '..bbbkbbbbkbbb..',
+      'bbbbbkbbbbkbbbbb',
+      'bbbbbbbbbbbbbbbb',
+      '..bbbbbbbbbbbb..',
+      '..bbbbbbbbbbbb..',
+      '...b.b....b.b...',
+      '...b.b....b.b...']]];
+  const toSVG = g => { const W = g[0].length, H = g.length; let out = '';
+    g.forEach((row, y) => [...row].forEach((c, x) => { if (PAL[c]) out += `<rect x="${x}" y="${y}" width="1" height="1" fill="${PAL[c]}"/>`; }));
+    return { W, H, svg: `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" shape-rendering="crispEdges" role="img">${out}</svg>` }; };
+  root.ClawdStages = STAGES.map(([name, g]) => ({ name, ...toSVG(g) }));
+})(window);
+</script>
+<script>const PX=14; // every stage uses the same pixel size, so you can see Clawd grow
+document.getElementById('r').innerHTML=ClawdStages.map((s,i)=>(i?'<span class="arrow">→</span>':'')+`<figure><div class="box">${s.svg.replace(`width="${s.W}" height="${s.H}"`,`width="${s.W*PX}" height="${s.H*PX}"`)}</div><figcaption><b>${s.name}</b><span>Level ${i+1} · ${s.W}×${s.H} px</span></figcaption></figure>`).join('')</script></body></html>
