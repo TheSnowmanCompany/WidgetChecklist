@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>24x24 dragons</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#2a1c11;font-family:"Pixelify Sans",monospace}
+.row{display:flex;gap:16px;padding:24px;align-items:stretch}
+figure{margin:0;background:#f6ead2;border-radius:18px;padding:14px;box-shadow:inset 0 0 0 3px #c8954f;text-align:center;color:#2b1a0e}
+.box{width:216px;height:216px;background:repeating-conic-gradient(#efe0c3 0 25%,#f6ead2 0 50%) 0 0/18px 18px;border-radius:6px}
+figcaption b{display:block;font-size:20px;margin-top:8px}figcaption span{font-size:14px;color:#6b4f36}
+.arrow{color:#e0a95a;font-size:28px;align-self:center}</style></head><body><div class="row" id="r"></div>
+<script src="sprites.js"></script>
+<script>document.getElementById('r').innerHTML=Frost24.stages.map((s,i)=>{const w=s.px[0].length,h=s.px.length;
+ return (i?'<span class="arrow">→</span>':'')+`<figure><div class="box">${s.svg.replace('<svg ','<svg width="216" height="216" style="display:block" preserveAspectRatio="xMidYMax meet" ')}</div><figcaption><b>${s.name}</b><span>Level ${i+1} · ${w}×${h} px</span></figcaption></figure>`}).join('')</script></body></html>
