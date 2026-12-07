@@ -135,6 +135,10 @@
   const onebit = px => remap(px, (c, x, y) => { const l = lum(c); return l < .32 ? '#1d1b22' : l < .62 ? ((x + y) % 2 ? '#1d1b22' : '#f3efe6') : '#f3efe6'; });
   const RETRO = ['#0b2a4a', '#1f6fb2', '#58b8f0', '#d8f4ff', '#ffffff', '#ffd84a', '#ff8fae'];
   const retro = px => remap(px, c => { if (/^#(9ff6ff|7ff0ff)$/i.test(c)) return '#ffd84a'; if (/^#ff9fbe$/i.test(c)) return '#ff8fae'; const l = lum(c); return RETRO[l < .25 ? 0 : l < .5 ? 1 : l < .78 ? 2 : l < .93 ? 3 : 4]; });
+  const BABY16 = ["..........n..n..", "..o......onoono.", ".owo....obbbbbo.", ".owwo...oblkbbbo", ".owwwo..obbbbbbo", "..owwwoobbbsoooo", "...owwobbbho....", "....oobbbhho....", "...obbbbbhho....", "o.obbbbbshho....", "ob.obbbbbhhbo...", "obbobbsbbhbbo...", ".obbbbbsobbbo...", "..oobbbbooboo...", "....ooooo.oo....", "................"];
+  const B16PAL = { o: '#0b3d5c', b: '#4fbfeb', s: '#2690c4', l: '#9fe2fb', h: '#e6f8ff', w: '#9bd8f3', k: '#0b2738', n: '#d9f2fb', e: '#ffffff' };
+  const baby16 = () => BABY16.map(r => [...r].map(c => B16PAL[c] || null));
+  const f16 = f => f({ scale: 16 / 38, shade: 'bevel' }), f32 = f => f({ scale: 32 / 46, shade: 'bevel' });
   const STYLES = [
     { name: 'Shaded', note: 'Clean outline, soft bevel light', make: f => f({}) },
     { name: 'Retro 8-bit', note: 'Chunky pixels, 5-colour palette', make: f => retro(f({ scale: .7, shade: 'bevel' })) },
@@ -142,6 +146,10 @@
     { name: 'Handheld green', note: 'Four shades of old-handheld green', make: f => gameboy(f({ scale: .8, shade: 'dither' })) },
     { name: '1-bit ink', note: 'Black and white with checker shading', make: f => onebit(f({ shade: 'dither' })) },
     { name: 'Soft flat', note: 'No black lines, flat colour blocks', make: f => f({ shade: 'flat', outline: 'self' }) }];
+  root.FrostGB = {
+    ice: { baby: toSVG(baby16()), adult: toSVG(f32(adult)) },
+    green: { baby: toSVG(gameboy(baby16())), adult: toSVG(gameboy(f32(adult))) },
+    size: { baby: [16, 16], adult: [f32(adult)[0].length, f32(adult).length] } };
   root.FrostStyles = STYLES.map(st => ({ name: st.name, note: st.note, baby: toSVG(st.make(baby)), adult: toSVG(st.make(adult)) }));
 
   root.FrostSprites = { stages: [
