@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ice d20 Roller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful tabletop, cold and glittering, short warm lines
+   IDEA: a frozen dice tray carved from a glacier, the d20 is cut from ice
+   PICTURE: the tray itself, full width, the 3D die tumbling across it
+   COLOUR and TYPE: glacier blue field, deep arctic ink, one frost-white accent; Cinzel for the result, Nunito for text
+   LAYOUT: modest title, tray, then the result + Normal/Adv/Dis controls in one row */
+:root{color-scheme:light dark;
+  --bg:light-dark(#dff3fb,#071a26);--ink:light-dark(#0b2738,#e4f6ff);--soft:light-dark(#3f6577,#8fb7c9);
+  --tray:light-dark(#b6e3f4,#0d2c3e);--tray2:light-dark(#8fd0ea,#123c53);--edge:light-dark(#ffffff,#6fd3ff);
+  --chip:light-dark(#ffffffcc,#0f3247cc);--accent:light-dark(#0a7fb0,#7fe0ff);--kept:light-dark(#0b2738,#ffffff);--drop:light-dark(#8aa9b6,#4d6f80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px)}
+h1{font:800 clamp(28px,5vw,44px)/1.05 Cinzel,Georgia,serif;margin:0 0 4px;text-wrap:balance}
+.sub{margin:0 0 18px;color:var(--soft)}
+.tray{position:relative;height:clamp(300px,55vh,520px);border-radius:28px;overflow:hidden;
+  background:radial-gradient(120% 90% at 30% 10%,var(--tray),var(--tray2));
+  box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--edge) 70%,transparent),inset 0 18px 40px #ffffff40,inset 0 -30px 60px #00405a40,0 20px 40px -20px #00405a80}
+.tray::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(115deg,transparent 0 46px,#ffffff22 46px 48px,transparent 48px 120px),
+             repeating-linear-gradient(35deg,transparent 0 80px,#ffffff18 80px 81px,transparent 81px 170px)}
+#dice{position:absolute;inset:0}
+#dice canvas{width:100%;height:100%;display:block}
+.status{position:absolute;left:18px;bottom:14px;font-size:14px;color:var(--soft);z-index:2}
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:18px}
+.result{display:flex;align-items:baseline;gap:14px;min-height:64px}
+.big{font:800 clamp(44px,8vw,64px)/1 Cinzel,Georgia,serif;color:var(--accent)}
+.big.crit{text-shadow:0 0 18px var(--edge)}
+.detail{color:var(--soft);font-size:15px}
+.detail b{color:var(--kept)}.detail s{color:var(--drop)}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:4px;box-shadow:inset 0 0 0 1px #7fb6cc66}
+.seg button{border:0;background:none;color:var(--ink);font:700 15px Nunito,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.roll{border:0;min-height:48px;padding:0 26px;border-radius:999px;font:800 17px Cinzel,serif;cursor:pointer;
+  background:var(--ink);color:var(--bg);box-shadow:0 6px 0 color-mix(in srgb,var(--ink) 60%,transparent)}
+.roll:active{transform:translateY(3px);box-shadow:0 3px 0 color-mix(in srgb,var(--ink) 60%,transparent)}
+.roll:disabled{opacity:.5;cursor:wait}
+button:focus-visible{outline:3px solid var(--edge);outline-offset:2px}
+.note{margin-top:22px;font-size:14px;color:var(--soft)}
+.note a{color:var(--accent)}
+@media(max-width:600px){.bar{flex-direction:column;align-items:stretch}.ctrls{justify-content:space-between}.roll{flex:1}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Ice d20</h1>
+  <p class="sub">A classic 20-sided die in glacier ice, rolled with real physics. Choose Normal, Advantage or Disadvantage, then roll.</p>
+  <div class="tray"><div id="dice"></div><div class="status" id="status">Chilling the dice…</div></div>
+  <div class="bar">
+    <div class="result" aria-live="polite"><span class="big" id="big">–</span><span class="detail" id="detail">Waiting for the first throw</span></div>
+    <div class="ctrls">
+      <div class="seg" role="group" aria-label="Roll mode">
+        <button data-m="normal" aria-pressed="true">Normal</button>
+        <button data-m="adv" aria-pressed="false">Adv</button>
+        <button data-m="dis" aria-pressed="false">Dis</button>
+      </div>
+      <button class="roll" id="roll" disabled>Roll d20</button>
+    </div>
+  </div>
+  <p class="note">Dice engine: <a href="https://github.com/3d-dice/dice-box">3d-dice/dice-box</a> (MIT), classic dice tinted ice blue. Adv rolls two d20 and keeps the higher; Dis keeps the lower.</p>
+</main>
+<script type="module">
+{
+  const $ = s => document.querySelector(s);
+  const big = $('#big'), detail = $('#detail'), status = $('#status'), rollBtn = $('#roll');
+  let mode = 'normal';
+  try { mode = localStorage.getItem('ice-mode') || 'normal'; } catch (e) {}
+
+  const setMode = m => {
+    mode = m;
+    document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
+    try { localStorage.setItem('ice-mode', m); } catch (e) {}
+  };
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
+  setMode(mode);
+
+  const lines = { 20: 'Natural 20. The ice sings!', 1: 'Natural 1. Slipped on the ice.' };
+
+  let box;
+  const roll = async () => {
+    if (!box) return;
+    rollBtn.disabled = true;
+    big.classList.remove('crit');
+    big.textContent = '…';
+    detail.textContent = mode === 'normal' ? 'Rolling…' : 'Rolling two…';
+    const res = await box.roll(mode === 'normal' ? '1d20' : '2d20');
+    const vals = res.map(r => r.value);
+    const kept = mode === 'adv' ? Math.max(...vals) : mode === 'dis' ? Math.min(...vals) : vals[0];
+    big.textContent = kept;
+    if (kept === 20 || kept === 1) big.classList.add('crit');
+    if (vals.length === 2) {
+      const i = vals.indexOf(kept);
+      detail.innerHTML = (mode === 'adv' ? 'Advantage' : 'Disadvantage') + ': <b>' + kept + '</b> kept, <s>' + vals[1 - i] + '</s> dropped';
+    } else {
+      detail.textContent = 'Normal roll';
+    }
+    if (lines[kept]) detail.append(' · ' + lines[kept]);
+    rollBtn.disabled = false;
+  };
+  rollBtn.addEventListener('click', roll);
+  document.addEventListener('keydown', e => { if (e.code === 'Space' && !rollBtn.disabled && e.target === document.body) { e.preventDefault(); roll(); } });
+
+  try {
+    const { default: DiceBox } = await import('./lib/dice-box.es.min.js');
+    box = new DiceBox({
+      container: '#dice',
+      origin: '',
+      assetPath: new URL('./assets/', location.href).href,
+      theme: 'default',
+      themeColor: '#7fd3f7',
+      scale: 7,
+      gravity: 2,
+      lightIntensity: 1.1,
+      shadowTransparency: 0.7
+    });
+    await box.init();
+    status.textContent = 'Press Roll or Space';
+    rollBtn.disabled = false;
+    roll();
+  } catch (err) {
+    status.textContent = 'The 3D dice could not start here: ' + (err && err.message ? err.message : err);
+  }
+}
+</script>
+</body>
+</html>

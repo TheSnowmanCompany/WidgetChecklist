@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frost Dragon Study Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito:wght@400;700;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful tabletop, cold and glittering, short warm lines, never scolding
+   IDEA: a frozen dice tray beside a character sheet: you are a tiny pixel frost dragon
+   PICTURE: the pixel dragon with its stat bars, and the tray where the ice d20 tumbles
+   COLOUR and TYPE: glacier blue field, deep arctic ink, frost-white accent; Cinzel numbers, Pixelify for the sheet, Nunito text
+   LAYOUT: dragon sheet left, tray right; result + Normal/Adv/Dis below; study tracker, reward table and stretch timer after */
+:root{color-scheme:light dark;
+  --bg:light-dark(#dff3fb,#071a26);--ink:light-dark(#0b2738,#e4f6ff);--soft:light-dark(#3f6577,#8fb7c9);
+  --tray:light-dark(#b6e3f4,#0d2c3e);--tray2:light-dark(#8fd0ea,#123c53);--edge:light-dark(#ffffff,#6fd3ff);
+  --card:light-dark(#ffffffb3,#0e2b3dcc);--line:light-dark(#9cc9da,#24506a);--accent:light-dark(#0a7fb0,#7fe0ff);
+  --kept:light-dark(#0b2738,#ffffff);--drop:light-dark(#8aa9b6,#4d6f80);
+  --hp:#ff6b8b;--str:#ffb340;--brain:#8b7bff;--track:light-dark(#d4ecf5,#0a2333)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1120px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px)}
+h1{font:800 clamp(28px,5vw,44px)/1.05 Cinzel,Georgia,serif;margin:0 0 4px;text-wrap:balance}
+h2{font:700 20px/1.2 "Pixelify Sans",monospace;margin:0 0 10px}
+.sub{margin:0 0 18px;color:var(--soft);max-width:68ch}
+.hero{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px}
+.card{background:var(--card);border-radius:22px;padding:18px;box-shadow:inset 0 0 0 1px var(--line)}
+.sheet{display:flex;flex-direction:column;gap:12px}
+.dragon-wrap{position:relative;display:grid;place-items:center;height:170px;border-radius:16px;background:radial-gradient(70% 70% at 50% 60%,var(--tray),transparent)}
+#dragon{width:176px;height:auto;image-rendering:pixelated;animation:bob 2.4s ease-in-out infinite}
+#dragon.hop{animation:hop .5s ease-out 2}
+#dragon.flex{animation:flex .7s ease-out 2}
+.breath{position:absolute;right:6px;top:52px;font:700 18px "Pixelify Sans",monospace;color:var(--accent);opacity:0;pointer-events:none}
+.breath.go{animation:breath 1.6s ease-out}
+.lvl{position:absolute;left:10px;top:10px;font:700 14px "Pixelify Sans",monospace;background:var(--ink);color:var(--bg);padding:2px 10px;border-radius:999px}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.stages figure{margin:0;text-align:center;padding:6px 2px;border-radius:12px;opacity:.55}.stages figure.now{opacity:1;box-shadow:inset 0 0 0 2px var(--accent)}.stages svg{width:52px;height:auto}.stages figcaption{font:500 12px/1.2 "Pixelify Sans",monospace;color:var(--soft)}
+.who{font:700 17px "Pixelify Sans",monospace;margin:0;text-align:center}
+.stat{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 10px;align-items:center;font:500 15px "Pixelify Sans",monospace}
+.stat small{grid-column:2;font:13px Nunito,sans-serif;color:var(--soft);margin-top:-2px}
+.meter{height:16px;border-radius:4px;background:var(--track);box-shadow:inset 0 0 0 2px var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;transition:width .6s ease;background:repeating-linear-gradient(90deg,var(--c) 0 10px,color-mix(in srgb,var(--c) 80%,#fff) 10px 12px)}
+.tray{position:relative;min-height:clamp(300px,50vh,460px);border-radius:28px;overflow:hidden;
+  background:radial-gradient(120% 90% at 30% 10%,var(--tray),var(--tray2));
+  box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--edge) 70%,transparent),inset 0 18px 40px #ffffff40,inset 0 -30px 60px #00405a40,0 20px 40px -20px #00405a80}
+.tray::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(115deg,transparent 0 46px,#ffffff22 46px 48px,transparent 48px 120px),
+             repeating-linear-gradient(35deg,transparent 0 80px,#ffffff18 80px 81px,transparent 81px 170px)}
+#dice{position:absolute;inset:0}
+#dice canvas{width:100%;height:100%;display:block}
+.status{position:absolute;left:18px;bottom:14px;font-size:14px;color:var(--soft);z-index:2}
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin:18px 0}
+.result{display:flex;align-items:baseline;gap:14px;min-height:64px;flex:1 1 320px}
+.big{font:800 clamp(44px,8vw,64px)/1 Cinzel,Georgia,serif;color:var(--accent)}
+.big.crit{text-shadow:0 0 18px var(--edge)}
+.detail{color:var(--soft);font-size:15px}
+.detail b{color:var(--kept)}.detail s{color:var(--drop)}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px}
+.seg{display:flex;background:var(--card);border-radius:999px;padding:4px;box-shadow:inset 0 0 0 1px var(--line)}
+.seg button{border:0;background:none;color:var(--ink);font:700 15px Nunito,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.roll,.btn{border:0;min-height:48px;padding:0 22px;border-radius:999px;font:800 16px Nunito,sans-serif;cursor:pointer;background:var(--ink);color:var(--bg)}
+.roll{font:800 17px Cinzel,serif;box-shadow:0 6px 0 color-mix(in srgb,var(--ink) 60%,transparent)}
+.roll:active{transform:translateY(3px);box-shadow:0 3px 0 color-mix(in srgb,var(--ink) 60%,transparent)}
+.roll:disabled{opacity:.5;cursor:wait}
+.btn.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--edge);outline-offset:2px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+label{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
+input[type=number]{width:100%;font:700 18px Nunito,sans-serif;min-height:44px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.hint{font-size:14px;color:var(--soft);margin:10px 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}
+td:first-child{font:700 15px "Pixelify Sans",monospace;white-space:nowrap;text-align:right;width:58px;color:var(--accent)}
+tr.hit td{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.clock{font:700 clamp(44px,7vw,60px)/1 "Pixelify Sans",monospace;margin:4px 0 6px}
+.move{font-weight:800;min-height:3em}
+.note{margin-top:22px;font-size:14px;color:var(--soft)}
+.note a{color:var(--accent)}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes hop{40%{transform:translateY(-22px) rotate(-6deg)}}
+@keyframes flex{40%{transform:scale(1.18)}}
+@keyframes breath{0%{opacity:0;transform:translateX(-10px)}30%{opacity:1}100%{opacity:0;transform:translateX(40px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.bar{flex-direction:column;align-items:stretch}.result{flex:none}.ctrls{justify-content:space-between}.roll{flex:1}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Frost Dragon Study Quest</h1>
+  <p class="sub">You are a tiny frost dragon, starting as an egg. Fill Strength to hatch and grow. Study, log what you got right, then roll the ice d20 for a reward. Score 80% or more right and you roll with Advantage.</p>
+
+  <div class="hero">
+    <section class="card sheet" aria-label="Your dragon">
+      <div class="dragon-wrap">
+        <span class="lvl" id="lvl">Lv 1</span>
+        <svg id="dragon" viewBox="0 0 16 13" shape-rendering="crispEdges" role="img" aria-label="Tiny pixel frost dragon"></svg>
+        <span class="breath" id="breath" aria-hidden="true">* ❄ *</span>
+      </div>
+      <p class="who">Frost egg</p>
+      <div class="stages" id="stages" aria-label="Growth stages"></div>
+      <div class="stat" style="--c:var(--hp)"><span>Health</span><div class="meter"><i id="hpBar"></i></div><small id="hpTxt"></small></div>
+      <div class="stat" style="--c:var(--str)"><span>Strength</span><div class="meter"><i id="strBar"></i></div><small id="strTxt"></small></div>
+      <div class="stat" style="--c:var(--brain)"><span>Brain Boost</span><div class="meter"><i id="brainBar"></i></div><small id="brainTxt"></small></div>
+    </section>
+    <div class="tray"><div id="dice"></div><div class="status" id="status">Chilling the dice…</div></div>
+  </div>
+
+  <div class="bar">
+    <div class="result" aria-live="polite"><span class="big" id="big">–</span><span class="detail" id="detail">Roll when you finish a study round</span></div>
+    <div class="ctrls">
+      <div class="seg" role="group" aria-label="Roll mode">
+        <button data-m="normal" aria-pressed="true">Normal</button>
+        <button data-m="adv" aria-pressed="false">Adv</button>
+        <button data-m="dis" aria-pressed="false">Dis</button>
+      </div>
+      <button class="roll" id="roll" disabled>Roll for reward</button>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <section class="card" aria-labelledby="h-study">
+      <h2 id="h-study">Brain Boost</h2>
+      <div class="two">
+        <div><label for="total">Cards, terms or slides</label><input id="total" type="number" min="0" inputmode="numeric"></div>
+        <div><label for="right">Got right</label><input id="right" type="number" min="0" inputmode="numeric"></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="plus">+1 right</button>
+        <button class="btn ghost" id="minus">Undo 1</button>
+        <button class="btn ghost" id="newDeck">New deck</button>
+      </div>
+      <p class="hint" id="advHint">Get 80% right to earn Advantage.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-loot">
+      <h2 id="h-loot">Reward table (d20)</h2>
+      <table><tbody id="loot"></tbody></table>
+    </section>
+
+    <section class="card" aria-labelledby="h-stretch">
+      <h2 id="h-stretch">Stretch break</h2>
+      <div class="clock" id="clock">0:00</div>
+      <p class="move" id="move">Roll a stretch reward to start a break.</p>
+      <div class="row">
+        <button class="btn" id="go" disabled>Start</button>
+        <button class="btn ghost" id="skip" disabled>Next stretch</button>
+        <button class="btn ghost" id="done" disabled>Done</button>
+      </div>
+    </section>
+  </div>
+
+  <p class="note">Dice: <a href="https://github.com/3d-dice/dice-box">3d-dice/dice-box</a> (MIT), classic dice tinted ice blue. Progress saves in this browser only. <button class="btn ghost" id="reset" style="min-height:36px;padding:0 14px;font-size:14px">Reset dragon</button></p>
+</main>
+<script type="module">
+{
+  const $ = s => document.querySelector(s);
+
+  /* ---------- pixel dragon ---------- */
+  const DRAGON = [
+    '..........r..r..',
+    '.d.......dddddd.',
+    '.dd.....dbbbbbbd',
+    '.dwd....dbekbbbd',
+    '.dwwd...dbbbbbbd',
+    '.dwwwd.dbbbhdddd',
+    '..dwwwdbbbhhd...',
+    't...ddbbbbhhd...',
+    'bt.dbbbbbhhhd...',
+    '.bbbbbbbbhhd....',
+    '..dbbbbbbbd.....',
+    '...db..db.......',
+    '...dd..dd.......'];
+  const EGG = [
+    '......dddd......',
+    '.....dhhhhd.....',
+    '....dhhbhhhd....',
+    '...dhhhhhhwhd...',
+    '...dhbhhhhhhd...',
+    '..dhhhhhwhhhhd..',
+    '..dhhwhhhhhbhd..',
+    '..dhhhhhbhhhhd..',
+    '..dhbhhhhhhwhd..',
+    '...dhhhwhhhhd...',
+    '...dhhhhhhhhd...',
+    '....dhhhhhhd....',
+    '.....dddddd.....'];
+  const HATCH = [
+    '.....r....r.....',
+    '.....dddddd.....',
+    '....dbbbbbbd....',
+    '...dbekbbekbd...',
+    '...dbbbbbbbbd...',
+    '...dbbbhhbbbd...',
+    '..d.dbbhhbbd.d..',
+    '..dhd.dddd.dhd..',
+    '..dhhdhhhhdhhd..',
+    '..dhbhhhhhhwhd..',
+    '...dhhhwhhhhd...',
+    '....dhhhhhhd....',
+    '.....dddddd.....'];
+  const PAL = { d: '#0b4f73', b: '#5cc8f0', w: '#b9ecff', h: '#e9faff', e: '#ffffff', k: '#0b2738', r: '#ffffff', t: '#0b4f73' };
+  const STAGES = [{ name: 'Frost egg', sprite: EGG }, { name: 'Hatchling', sprite: HATCH }, { name: 'Frostling, tiny dragon', sprite: DRAGON }];
+  const draw = sp => sp.map((row, y) => [...row].map((c, x) =>
+    PAL[c] ? `<rect x="${x}" y="${y}" width="1" height="1" fill="${PAL[c]}"/>` : '').join('')).join('');
+  $('#stages').innerHTML = STAGES.map((st, i) => `<figure data-i="${i}"><svg viewBox="0 0 16 13" shape-rendering="crispEdges" aria-hidden="true">${draw(st.sprite)}</svg><figcaption>${st.name.split(',')[0]}<br>Lv ${i + 1}${i === 2 ? '+' : ''}</figcaption></figure>`).join('');
+  let shownStage = -1;
+  const showStage = lvl => {
+    const i = Math.min(lvl, 3) - 1;
+    if (i !== shownStage) { $('#dragon').innerHTML = draw(STAGES[i].sprite); $('.who').textContent = STAGES[i].name; shownStage = i; }
+    document.querySelectorAll('#stages figure').forEach(f => f.classList.toggle('now', +f.dataset.i === i));
+  };
+  const react = cls => { const d = $('#dragon'); d.classList.remove('hop', 'flex'); void d.offsetWidth; d.classList.add(cls); };
+  const breathe = () => { const b = $('#breath'); b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); };
+
+  /* ---------- saved state ---------- */
+  const fresh = { hp: 50, str: 0, lvl: 1, total: 20, right: 0, mode: 'normal' };
+  let S = { ...fresh };
+  try { S = { ...fresh, ...JSON.parse(localStorage.getItem('frost-dragon') || '{}') }; } catch (e) {}
+  const save = () => { try { localStorage.setItem('frost-dragon', JSON.stringify(S)); } catch (e) {} };
+
+  const brainPct = () => S.total > 0 ? Math.round(100 * Math.min(S.right, S.total) / S.total) : 0;
+  const render = () => {
+    $('#hpBar').style.width = S.hp + '%'; $('#hpTxt').textContent = S.hp + ' / 100';
+    $('#strBar').style.width = S.str + '%'; $('#strTxt').textContent = S.str + ' / 100 · ' + (S.lvl < 3 ? 'fill it to grow' : 'fill it to level up');
+    const p = brainPct();
+    $('#brainBar').style.width = p + '%';
+    $('#brainTxt').textContent = Math.min(S.right, S.total) + ' of ' + S.total + ' right · ' + p + '%';
+    $('#lvl').textContent = 'Lv ' + S.lvl; showStage(S.lvl);
+    $('#total').value = S.total; $('#right').value = S.right;
+    $('#advHint').textContent = p >= 80 ? 'Brain Boost 80%+: Advantage earned!' : 'Get 80% right to earn Advantage.';
+    document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === S.mode));
+    save();
+  };
+  const setMode = m => { S.mode = m; render(); };
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
+
+  const changeBrain = () => {
+    const before = brainPct() >= 80;
+    S.total = Math.max(0, parseInt($('#total').value, 10) || 0);
+    S.right = Math.max(0, Math.min(S.total, parseInt($('#right').value, 10) || 0));
+    if (!before && brainPct() >= 80) { S.mode = 'adv'; react('hop'); }
+    render();
+  };
+  $('#total').addEventListener('input', changeBrain);
+  $('#right').addEventListener('input', changeBrain);
+  $('#plus').addEventListener('click', () => { $('#right').value = S.right + 1; changeBrain(); });
+  $('#minus').addEventListener('click', () => { $('#right').value = Math.max(0, S.right - 1); changeBrain(); });
+  $('#newDeck').addEventListener('click', () => { S.right = 0; S.mode = 'normal'; render(); });
+  $('#reset').addEventListener('click', () => { S = { ...fresh }; render(); });
+
+  /* ---------- rewards ---------- */
+  const LOOT = [
+    { lo: 1, hi: 1, text: 'Slipped on the ice! Shake it off: 5-minute stretch', stretch: 5 },
+    { lo: 2, hi: 7, text: '5-minute stretch break', stretch: 5 },
+    { lo: 8, hi: 13, text: 'Extra Health: +20 HP', hp: 20 },
+    { lo: 14, hi: 19, text: 'Strength Boost: +20 Strength', str: 20 },
+    { lo: 20, hi: 20, text: 'Legendary frost breath: 7-minute stretch, +20 HP, +20 Strength', stretch: 7, hp: 20, str: 20 }];
+  $('#loot').innerHTML = LOOT.map((r, i) => `<tr data-i="${i}"><td>${r.lo === r.hi ? r.lo : r.lo + '–' + r.hi}</td><td>${r.text}</td></tr>`).join('');
+
+  const grant = n => {
+    const i = LOOT.findIndex(r => n >= r.lo && n <= r.hi), r = LOOT[i]; let grew = false;
+    document.querySelectorAll('#loot tr').forEach(tr => tr.classList.toggle('hit', +tr.dataset.i === i));
+    if (r.hp) S.hp = Math.min(100, S.hp + r.hp);
+    if (r.str) { S.str += r.str; while (S.str >= 100) { S.str -= 100; S.lvl++; grew = true; } }
+    if (r.stretch) setupStretch(r.stretch);
+    render();
+    n === 20 ? (breathe(), react('hop')) : r.str ? react('flex') : react('hop');
+    return r.text + (grew ? (S.lvl <= 3 ? ' · Your dragon grew: ' + STAGES[Math.min(S.lvl, 3) - 1].name.split(',')[0] + '!' : ' · Level up! Lv ' + S.lvl) : '');
+  };
+
+  /* ---------- stretch timer ---------- */
+  const MOVES = ['Reach both arms up high and wiggle your claws', 'Slow neck rolls, 5 each way', 'Shoulder shrugs: up, back, down', 'Side bend left, then right', 'Wrist and ankle circles',
+    'Fold forward and let your arms hang', 'March in place like a tiny dragon', 'Open your wings: chest stretch, hands behind back', 'Calf raises, 10 slow ones', 'Big breath in, long breath out, 3 times'];
+  let left = 0, timer = null, mi = 0;
+  const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  const showMove = () => { $('#move').textContent = MOVES[mi % MOVES.length]; };
+  const stopTimer = () => { clearInterval(timer); timer = null; $('#go').textContent = 'Start'; };
+  function setupStretch(min) {
+    stopTimer(); left = min * 60; mi = Math.floor(Math.random() * MOVES.length);
+    $('#clock').textContent = fmt(left); showMove();
+    ['#go', '#skip', '#done'].forEach(s => $(s).disabled = false);
+  }
+  $('#go').addEventListener('click', () => {
+    if (timer) return stopTimer();
+    $('#go').textContent = 'Pause';
+    timer = setInterval(() => {
+      left--; $('#clock').textContent = fmt(Math.max(0, left));
+      if (left > 0 && left % 40 === 0) { mi++; showMove(); }
+      if (left <= 0) { stopTimer(); $('#move').textContent = 'Break complete. Frostling is refreshed! +5 HP'; S.hp = Math.min(100, S.hp + 5); render(); react('hop');
+        ['#go', '#skip', '#done'].forEach(s => $(s).disabled = true); }
+    }, 1000);
+  });
+  $('#skip').addEventListener('click', () => { mi++; showMove(); });
+  $('#done').addEventListener('click', () => { stopTimer(); left = 0; $('#clock').textContent = '0:00'; $('#move').textContent = 'Back to the books, little dragon.';
+    ['#go', '#skip', '#done'].forEach(s => $(s).disabled = true); });
+
+  render();
+
+  /* ---------- ice d20 ---------- */
+  const big = $('#big'), detail = $('#detail'), status = $('#status'), rollBtn = $('#roll');
+  const lines = { 20: 'Natural 20. The ice sings!', 1: 'Natural 1. Slipped on the ice.' };
+  let box;
+  const roll = async (rewardIt = true) => {
+    if (!box) return;
+    rollBtn.disabled = true;
+    big.classList.remove('crit'); big.textContent = '…';
+    detail.textContent = S.mode === 'normal' ? 'Rolling…' : 'Rolling two…';
+    const res = await box.roll(S.mode === 'normal' ? '1d20' : '2d20');
+    const vals = res.map(r => r.value);
+    const kept = S.mode === 'adv' ? Math.max(...vals) : S.mode === 'dis' ? Math.min(...vals) : vals[0];
+    big.textContent = kept;
+    if (kept === 20 || kept === 1) big.classList.add('crit');
+    if (vals.length === 2) {
+      const i = vals.indexOf(kept);
+      detail.innerHTML = (S.mode === 'adv' ? 'Advantage' : 'Disadvantage') + ': <b>' + kept + '</b> kept, <s>' + vals[1 - i] + '</s> dropped';
+    } else detail.textContent = 'Normal roll';
+    if (lines[kept]) detail.append(' · ' + lines[kept]);
+    if (rewardIt) detail.append(' → ' + grant(kept));
+    rollBtn.disabled = false;
+  };
+  rollBtn.addEventListener('click', () => roll(true));
+
+  try {
+    const { default: DiceBox } = await import('./lib/dice-box.es.min.js');
+    box = new DiceBox({
+      container: '#dice', origin: '', assetPath: new URL('./assets/', location.href).href,
+      theme: 'default', themeColor: '#7fd3f7', scale: 7, gravity: 2, lightIntensity: 1.1, shadowTransparency: 0.7
+    });
+    await box.init();
+    status.textContent = 'Finish a round, then roll';
+    rollBtn.disabled = false;
+  } catch (err) {
+    status.textContent = 'The 3D dice could not start here: ' + (err && err.message ? err.message : err);
+  }
+}
+</script>
+</body>
+</html>
