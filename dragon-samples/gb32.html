@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>32x32 dragons</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#2a1c11;font-family:Nunito,sans-serif}
+.wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px;width:1000px}
+.card{background:#f6ead2;color:#2b1a0e;border-radius:18px;padding:14px;box-shadow:inset 0 0 0 3px #c8954f}
+h2{margin:0 0 2px;font:700 22px "Pixelify Sans",monospace}p{margin:0 0 10px;font-size:14px;color:#6b4f36}
+.pair{display:flex;gap:20px;justify-content:center}figure{margin:0;text-align:center}
+.box{width:192px;height:192px;background-image:linear-gradient(#0000000d 1px,transparent 1px),linear-gradient(90deg,#0000000d 1px,transparent 1px);background-size:6px 6px;box-shadow:0 0 0 2px #c8954f}
+.box svg{width:192px;height:192px;display:block}
+figcaption{font:500 13px "Pixelify Sans",monospace;color:#6b4f36;margin-top:8px}</style></head><body><div class="wrap" id="w"></div>
+<script src="sprites.js"></script>
+<script>
+const card=(t,d,set)=>`<div class="card"><h2>${t}</h2><p>${d}</p><div class="pair"><figure><div class="box">${set.baby}</div><figcaption>Lv 3 baby · 32×32</figcaption></figure><figure><div class="box">${set.adult}</div><figcaption>Lv 4 adult · 32×32</figcaption></figure></div></div>`;
+document.getElementById('w').innerHTML=card('Ice blue','Both on a 32×32 canvas (faint grid = 1 pixel)',Frost32.ice)+card('Handheld green','Same sprites, four-shade green',Frost32.green);
+</script></body></html>
