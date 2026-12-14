@@ -38,7 +38,13 @@
   items.forEach(add);
 
   root.querySelector('.ck-add').onclick = function () { add(input.value); input.value = ''; };
-  input.onkeydown = function (e) { if (e.key === 'Enter') { add(input.value); input.value = ''; } };
+  input.onkeydown = function (e) {
+    if (e.ctrlKey && (e.key || '').toLowerCase() === 'x') {
+      e.preventDefault();
+      add(input.value);
+      input.value = '';
+    }
+  };
 
   root.querySelector('.ck-send').onclick = function () {
     var picked = [];
